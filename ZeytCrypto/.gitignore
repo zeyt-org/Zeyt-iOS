@@ -1,0 +1,6 @@
+# Built by `cargo xtask ios` from libzeyt/.
+ZeytCryptoFFI.xcframework/
+Sources/ZeytCrypto/ZeytCrypto.swift
+Sources/ZeytDocs/ZeytDocs.swift
+# The cache key ZeytCrypto was installed from (libzeyt/xtask).
+.libzeyt-cache-key

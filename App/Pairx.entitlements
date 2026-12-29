@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>aps-environment</key>
+    <string>development</string>
+    <!-- Universal Links: zeyt.me/join/<code> opens a group invite in the app (chat/GROUPS.md, 4.3); zeyt.org, which
+         earlier links carry, too (Brand.linkHosts). -->
+    <!-- Shared with the extensions: the notifications' settings and «Поделиться» (Core/Share/ShareInbox.swift). -->
+    <!-- «Файлы» (Files): the storage's folder, shared with its File Provider extension only. -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+      <string>group.org.example.zeyt</string>
+      <string>group.org.example.zeyt.files</string>
+    </array>
+    <!-- The phone's key for sealed chat pushes, which the Notification Service Extension reads (ChatPushKey). The first
+         group is where the app's own items go: «Файлы» keep theirs in the second, with their extension. -->
+    <key>keychain-access-groups</key>
+    <array>
+      <string>$(AppIdentifierPrefix)org.example.zeyt.shared</string>
+      <string>$(AppIdentifierPrefix)org.example.zeyt.files</string>
+    </array>
+    <!-- Chat notifications show their author as a person of the conversation (Notifications). -->
+    <key>com.apple.developer.usernotifications.communication</key>
+    <true/>
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+      <string>applinks:zeyt.me</string>
+      <string>applinks:zeyt.org</string>
+      <!-- Passkeys of id.zeyt.org (services/accounts/ARCHITECTURE.md «Вход по passkey»): that host names this app in
+           /.well-known/apple-app-site-association under `webcredentials`. -->
+      <string>webcredentials:id.zeyt.org</string>
+    </array>
+  </dict>
+</plist>

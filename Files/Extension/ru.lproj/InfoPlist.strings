@@ -1,0 +1,6 @@
+/* Finder context menu of the Zeyt folder: opens the sharing window in Zeyt. */
+"Share in Zeyt…" = "Поделиться в Zeyt…";
+/* Finder context menu of the Zeyt folder: the item is downloaded to this Mac and kept there (SCREENS.md 4.9). */
+"Make Available Offline" = "Сделать доступным без сети";
+/* Finder context menu of the Zeyt folder: the item is no longer kept on this Mac; its space can be freed. */
+"Remove from Available Offline" = "Убрать из доступных без сети";

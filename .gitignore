@@ -1,0 +1,5 @@
+.DS_Store
+Pairx.xcodeproj/
+App/Info.plist
+# The extension of «Файлы»: the engine and its bindings (Files/bridge.sh).
+build/

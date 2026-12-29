@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- The storage's own folder and state (Files/Info.plist, NSExtensionFileProviderDocumentGroup), shared with the app
+         only: not the group of the chats' extensions. -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+      <string>group.org.example.zeyt.files</string>
+    </array>
+    <!-- Who this iPhone is in the storage and the refresh secret of the extension's own session (Files/Shared). -->
+    <key>keychain-access-groups</key>
+    <array>
+      <string>$(AppIdentifierPrefix)org.example.zeyt.files</string>
+    </array>
+  </dict>
+</plist>

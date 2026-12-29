@@ -1,0 +1,6 @@
+[submodule "isomorph"]
+	path = isomorph
+	url = https://github.com/zeyt-org/isomorph.git
+[submodule "libzeyt"]
+	path = libzeyt
+	url = https://github.com/zeyt-org/libzeyt.git

@@ -1,0 +1,114 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Permission prompt (Info.plist); the English text is in project.yml.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Zeyt to use the camera to scan class QR codes and your recovery code, and for stories, video messages and video calls?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить Zeyt использовать камеру для сканирования QR-кода пары и кода восстановления, историй, видеосообщений и видеозвонков?"
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Permission prompt (Info.plist); the English text is in project.yml.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Zeyt to use Face ID to open the app and confirm that it’s you?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить Zeyt использовать Face ID, чтобы открывать приложение и подтверждать, что это вы?"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Permission prompt (Info.plist); the English text is in project.yml.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Zeyt to use the microphone for voice and video messages and calls?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить Zeyt использовать микрофон для голосовых и видеосообщений и звонков?"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Permission prompt (Info.plist); the English text is in project.yml.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Zeyt to save photos and videos from chats and stories to Photos?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить Zeyt сохранять фото и видео из чата и историй в Фото?"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "comment" : "Permission prompt (Info.plist); the English text is in project.yml.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Zeyt to show your photos and videos so you can send them to chats and stories and set your profile photo?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить Zeyt показывать ваши фото и видео, чтобы отправлять их в чаты и истории и ставить на аватар?"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "comment" : "Permission prompt (Info.plist); the English text is in project.yml.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Zeyt to transcribe voice and video messages and show captions in calls? Speech is recognised on this iPhone only and is never sent anywhere."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить Zeyt расшифровывать голосовые и видеосообщения и показывать субтитры в звонках? Речь распознаётся только на этом iPhone и никуда не отправляется."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,3 @@
+# The languages GitHub counts are the app's own.
+assets/** linguist-vendored
+PairxChat/Resources/** linguist-vendored

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>StringsTable</key>
+	<string>Root</string>
+	<key>PreferenceSpecifiers</key>
+	<array>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>FooterText</key>
+			<string>EasyList, EasyPrivacy, RU AdList</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>FooterText</key>
+			<string>The browser's protection against ads and trackers is made from these filter lists, converted from Adblock Plus syntax
+into content-blocking rules: rules the browser cannot use are left out, cosmetic selectors are grouped, and the result is
+compressed.
+
+EasyList and EasyPrivacy — The EasyList authors (https://easylist.to/)
+Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0):
+https://creativecommons.org/licenses/by-sa/3.0/
+
+RU AdList — The RU AdList authors (https://github.com/easylist/ruadlist)
+Licensed under Creative Commons Attribution 3.0 Unported (CC BY 3.0): https://creativecommons.org/licenses/by/3.0/
+
+The converted rules are distributed under CC BY-SA 3.0.</string>
+		</dict>
+	</array>
+</dict>
+</plist>

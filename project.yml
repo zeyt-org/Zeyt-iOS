@@ -1,0 +1,344 @@
+# The iPhone app. Generate with `xcodegen generate` (build.py does it); the .xcodeproj is not committed.
+# The version and the build number live here: raise CURRENT_PROJECT_VERSION before every upload.
+name: Pairx
+options:
+  bundleIdPrefix: org.pairx
+  # English is the base language: the one shown when the phone's language has no translation.
+  # Russian is a full translation, so on a Russian phone system buttons and sheets (Отмена, Готово) are Russian too.
+  developmentLanguage: en
+  deploymentTarget: {iOS: "16.4"}
+  createIntermediateGroups: true
+  # libzeyt must exist before Xcode resolves ZeytCrypto: built here (or taken from the machine-wide
+  # cache when libzeyt/ is committed and unchanged), for development unless
+  # ZEYT_CRYPTO_RELEASE is set (build.py sets it for archives). Then libvpx for video stickers (StickerVideo), kept
+  # while its pinned commit is the same, and the engine of «Файлы» for their extension (Files/bridge.sh).
+  preGenCommand: (cd libzeyt && cargo xtask ios ${ZEYT_CRYPTO_RELEASE:+--release}) && sh StickerVideo/scripts/build-libvpx.sh && sh Files/bridge.sh
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: 1.0.10
+    CURRENT_PROJECT_VERSION: "114"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    # A copy for checks on the loopback stand (Info.plist `ZeytInstance`): empty in the app itself.
+    ZEYT_INSTANCE: ""
+    # The key of Info.plist `ZeytMLSServerKey`: `build.py --mls-key` gives it to a release.
+    ZEYT_MLS_SERVER_KEY: ""
+packages:
+  # Calls: media and end-to-end frame encryption.
+  LiveKit:
+    url: https://github.com/livekit/client-sdk-swift
+    exactVersion: "2.17.0"
+  # The brand's animations (assets/branding/lottie, UI/PairxAnimation.swift).
+  Lottie:
+    url: https://github.com/airbnb/lottie-spm
+    exactVersion: "4.6.1"
+  # Apps in chats: the sandbox that runs them.
+  PairxApps:
+    path: PairxApps
+  # libzeyt: the cryptography of files (EncryptedMedia) and of calls.
+  ZeytCrypto:
+    path: ZeytCrypto
+  # Video stickers: WebM and libvpx's VP9 decoder.
+  StickerVideo:
+    path: StickerVideo
+  # The chat's binary frames; the same version as in PairxChat/Package.swift.
+  SwiftProtobuf:
+    url: https://github.com/apple/swift-protobuf
+    exactVersion: "1.36.1"
+  # The enhanced transcription (UI/Transcription/WhisperSpeech.swift): Whisper on Core ML, the model fetched from our
+  # bucket, never from the network by the library itself.
+  WhisperKit:
+    url: https://github.com/argmaxinc/WhisperKit
+    exactVersion: "1.1.1"
+targets:
+  Pairx:
+    type: application
+    platform: iOS
+    dependencies:
+      - package: LiveKit
+      - package: Lottie
+      - package: PairxApps
+      - package: ZeytCrypto
+      # Zeyt Docs and Tables: the same library's second module, for the app only (not its extensions).
+      - package: ZeytCrypto
+        product: ZeytDocs
+      - package: StickerVideo
+      - package: SwiftProtobuf
+      - package: WhisperKit
+        product: WhisperKit
+      # Sealed chat pushes drawn as Android's app draws them (Notifications).
+      - target: PairxNotifications
+      # «Поделиться» from another app (Share).
+      - target: PairxShare
+      # «Показать экран» in a call (Broadcast): the phone's screen while it is broadcast.
+      - target: PairxBroadcast
+      # «Файлы»: the File Provider extension of the storage.
+      - target: ZeytFiles
+    sources:
+      - path: App/Sources
+      - path: App/Assets.xcassets
+      # The app icon (Icon Composer): every look from one drawing, and older systems' pictures. The wave that is also a
+      # bird is on trial with the testers; the bird of the other apps stays in assets/branding/AppIcon.icon.
+      - path: App/AppIcon.icon
+      - path: App/PrivacyInfo.xcprivacy
+      # The iPhone's Settings → Zeyt → «Лицензии»: open-source licences, made by assets/licenses/generate.py.
+      - path: assets/licenses/out/ios/Settings.bundle
+      - path: PairxChat/Sources
+        group: Shared
+        # Notes beside the code are not the app's resources.
+        excludes: ["**/*.md"]
+      # The texts: the app's catalog and the Info.plist's (permission prompts).
+      - path: PairxChat/Localization
+        group: Shared
+      - path: App/InfoPlist.xcstrings
+      # What the app and the «Файлы» extension share, the Mac's own code: the domain, the group's keychain and folder.
+      - path: Files/Shared
+        group: Files
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.zeyt
+        PRODUCT_NAME: Pairx
+        # iPhone only: XcodeGen's iOS preset would add iPad.
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: App/Pairx.entitlements
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+        # The Simulator on Apple silicon only: libzeyt is built for arm64 there.
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Zeyt Dev
+        # The MLS delivery service's external-sender key, Ed25519 public key in base64. Empty:
+        # this build does not do end-to-end encryption and shows none of its screens. Public: never a secret.
+        ZeytMLSServerKey: $(ZEYT_MLS_SERVER_KEY)
+        # Every language the app is translated into; iOS shows «Language» in the app's Settings page from two on.
+        CFBundleLocalizations: [en, ru]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        # Only standard encryption (TLS; calls: AES-GCM in LiveKit's WebRTC, X25519/HKDF in CryptoKit).
+        ITSAppUsesNonExemptEncryption: false
+        CADisableMinimumFrameDurationOnPhone: true
+        UILaunchScreen: {UIColorName: LaunchBackground}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiredDeviceCapabilities: [arm64]
+        NSCameraUsageDescription: Allow Zeyt to use the camera to scan class QR codes and your recovery code, and for stories, video messages and video calls?
+        NSMicrophoneUsageDescription: Allow Zeyt to use the microphone for voice and video messages and calls?
+        NSFaceIDUsageDescription: Allow Zeyt to use Face ID to open the app and confirm that it’s you?
+        # Transcripts of voice messages and captions of calls, recognised on the device only (Sources/UI/Transcription, CallCaptionsEar).
+        NSSpeechRecognitionUsageDescription: Allow Zeyt to transcribe voice and video messages and show captions in calls? Speech is recognised on this iPhone only and is never sent anywhere.
+        # Calls: PushKit wakes the app for an incoming call, audio keeps a call going in the background; fetch: «Файлы».
+        UIBackgroundModes: [audio, voip, remote-notification, fetch]
+        # «Файлы»: news from the person's other devices while the app is away (UI/Files/FilesSync.swift).
+        BGTaskSchedulerPermittedIdentifiers: [org.example.zeyt.files.refresh]
+        NSPhotoLibraryUsageDescription: Allow Zeyt to show your photos and videos so you can send them to chats and stories and set your profile photo?
+        NSPhotoLibraryAddUsageDescription: Allow Zeyt to save photos and videos from chats and stories to Photos?
+        CFBundleURLTypes: [{CFBundleURLSchemes: [pairx]}]
+        # The team's prefix of the Keychain group the app shares with its extensions (Core/Push/ChatPushSeal.swift).
+        PairxKeychainPrefix: $(AppIdentifierPrefix)
+        # «Файлы» (Files/Shared/FilesShared.swift): the group and the keychain group the app shares with the extension.
+        ZeytFilesGroup: group.org.example.zeyt.files
+        ZeytFilesKeychain: $(AppIdentifierPrefix)org.example.zeyt.files
+        # A copy for checks on the loopback stand (`ZEYT_INSTANCE=Dev` on the command line, Brand.launch): Debug only,
+        # in the Simulator; empty in the app itself.
+        ZeytInstance: $(ZEYT_INSTANCE)
+        # The authors of chat notifications as people of a conversation (Notifications).
+        NSUserActivityTypes: [INSendMessageIntent]
+    postBuildScripts:
+      - name: Copy legal documents, brand and emoji
+        # The resources are links into assets/ and docs/; the app gets real files.
+        script: |
+          set -e
+          for name in PairxBrand PairxEmoji PairxStickers PairxDemo PairxBrowser; do
+            rsync -a --copy-links --delete "${SRCROOT}/PairxChat/Resources/${name}/" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/${name}/"
+          done
+        basedOnDependencyAnalysis: false
+  # Sealed chat pushes: opened with the phone's key and drawn as Android's app draws them.
+  PairxNotifications:
+    type: app-extension
+    platform: iOS
+    # A protected chat's notification is opened here with its notice key: libzeyt
+    # checks the author, the notice is a `ZeytContent`.
+    dependencies:
+      - package: ZeytCrypto
+      - package: SwiftProtobuf
+    sources:
+      - path: Notifications
+      - path: PairxChat/Sources/Core/Push/ChatPushSeal.swift
+        group: Shared
+      - path: PairxChat/Sources/Core/Push/SealedNotices.swift
+        group: Shared
+      - path: PairxChat/Sources/Core/Proto/content.pb.swift
+        group: Shared
+      # The texts in the app's language: the same catalog and typed names as the app.
+      - path: PairxChat/Sources/Core/Localization
+        group: Shared
+      - path: PairxChat/Localization
+        group: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.zeyt.notifications
+        PRODUCT_NAME: PairxNotifications
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_ENTITLEMENTS: Notifications/PairxNotifications.entitlements
+        SKIP_INSTALL: "YES"
+        # As the app: libzeyt is built for arm64 in the Simulator.
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+    info:
+      path: Notifications/Info.plist
+      properties:
+        CFBundleDisplayName: Zeyt Dev
+        CFBundleLocalizations: [en, ru]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        PairxKeychainPrefix: $(AppIdentifierPrefix)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+  # «Показать экран» in a call (UI/Calls/CallScreenShare.swift): iOS runs it while the phone's screen is broadcast; it hands
+  # the frames to the app, which encrypts and sends them. LiveKit finds it by the app's bundle id + «.broadcast» and the
+  # App Group «group.» + the app's bundle id, so neither is named in an Info.plist.
+  PairxBroadcast:
+    type: app-extension
+    platform: iOS
+    dependencies:
+      - package: LiveKit
+      - sdk: ReplayKit.framework
+    sources:
+      - path: Broadcast
+      # The texts in the app's language: the same catalog and typed names as the app.
+      - path: PairxChat/Sources/Core/Localization
+        group: Shared
+      - path: PairxChat/Localization
+        group: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.zeyt.broadcast
+        PRODUCT_NAME: PairxBroadcast
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_ENTITLEMENTS: Broadcast/PairxBroadcast.entitlements
+        SKIP_INSTALL: "YES"
+    info:
+      path: Broadcast/Info.plist
+      properties:
+        CFBundleDisplayName: Zeyt Dev
+        CFBundleLocalizations: [en, ru]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+  # «Поделиться» from another app (Core/Share/ShareInbox.swift): it prepares what is shared, the app sends it.
+  PairxShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Share
+      - path: PairxChat/Sources/Core/Share/ShareInbox.swift
+        group: Shared
+      # The texts in the app's language: the same catalog and typed names as the app.
+      - path: PairxChat/Sources/Core/Localization
+        group: Shared
+      - path: PairxChat/Localization
+        group: Shared
+      - path: PairxChat/Sources/UI/NotesGlyph.swift
+        group: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.zeyt.share
+        PRODUCT_NAME: PairxShare
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_ENTITLEMENTS: Share/PairxShare.entitlements
+        SKIP_INSTALL: "YES"
+    info:
+      path: Share/Info.plist
+      properties:
+        CFBundleDisplayName: Zeyt Dev
+        CFBundleLocalizations: [en, ru]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 5
+              NSExtensionActivationSupportsMovieWithMaxCount: 5
+              NSExtensionActivationSupportsFileWithMaxCount: 5
+  # «Файлы»: the File Provider extension of the storage, as the Mac's (Files) and
+  # mostly its code. It holds its own session and this iPhone's keys in the group's keychain, and the storage engine
+  # (isomorph/crates/bridge) as a static library; no network goes through the app.
+  ZeytFiles:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Files/Extension
+        group: Files
+        # Finder's «Поделиться в Zeyt…» opens the Mac app (AppKit); the iPhone shares from the app.
+        excludes: [FilesShareAction.swift]
+      - path: Files/Shared
+        group: Files
+      - path: build/files/bindings/isomorph_bridge.swift
+        group: Files
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.zeyt.files
+        PRODUCT_NAME: ZeytFiles
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_ENTITLEMENTS: Files/ZeytFiles.entitlements
+        SKIP_INSTALL: "YES"
+        SWIFT_OBJC_BRIDGING_HEADER: build/files/bindings/isomorph_bridgeFFI.h
+        "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": $(SRCROOT)/build/files/iphoneos
+        "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": $(SRCROOT)/build/files/iphonesimulator
+        OTHER_LDFLAGS: -lisomorph_bridge
+        SWIFT_STRICT_CONCURRENCY: minimal
+        # As the app: the engine is built for arm64 in the Simulator (Files/bridge.sh).
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+    info:
+      path: Files/Info.plist
+      properties:
+        # The service's name where it shows outside the app: «Файлы» → «Изменить».
+        CFBundleDisplayName: Zeyt Drive
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ZeytInstance: $(ZEYT_INSTANCE)
+        ZeytFilesGroup: group.org.example.zeyt.files
+        ZeytFilesKeychain: $(AppIdentifierPrefix)org.example.zeyt.files
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.fileprovider-nonui
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FileProviderExtension
+          NSExtensionFileProviderDocumentGroup: group.org.example.zeyt.files
+          NSExtensionFileProviderSupportsEnumeration: true
+  # Quick taps in the Simulator, on the demonstration only (UITests): run by its own scheme, so the app's scheme, its
+  # builds and TestFlight never touch it.
+  PairxUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    dependencies:
+      - target: Pairx
+    sources:
+      - path: UITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.zeyt.uitests
+        PRODUCT_NAME: PairxUITests
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        TEST_TARGET_NAME: Pairx
+        GENERATE_INFOPLIST_FILE: "YES"
+        SWIFT_OBJC_BRIDGING_HEADER: UITests/UITests-Bridging-Header.h
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+schemes:
+  PairxUITests:
+    build:
+      targets:
+        PairxUITests: [test]
+    test:
+      config: Debug
+      targets: [PairxUITests]

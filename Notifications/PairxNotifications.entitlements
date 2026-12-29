@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- Whose notifications these are and whether they show the text (Core/Push/ChatPushSeal.swift, ChatPushShared). -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+      <string>group.org.example.zeyt</string>
+    </array>
+    <!-- The phone's key for sealed pushes, shared with the app (ChatPushKey). -->
+    <key>keychain-access-groups</key>
+    <array>
+      <string>$(AppIdentifierPrefix)org.example.zeyt.shared</string>
+    </array>
+  </dict>
+</plist>

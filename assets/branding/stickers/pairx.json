@@ -1,0 +1,19 @@
+{
+  "set": "pairx",
+  "title": "Zeyt",
+  "stickers": [
+    {"name": "hello", "emoji": "👋", "title": "Привет"},
+    {"name": "thanks", "emoji": "🙏", "title": "Спасибо"},
+    {"name": "laugh", "emoji": "😂", "title": "Ха-ха"},
+    {"name": "done", "emoji": "✅", "title": "Готово"},
+    {"name": "hooray", "emoji": "🎉", "title": "Ура"},
+    {"name": "sad", "emoji": "😢", "title": "Грущу"},
+    {"name": "waiting", "emoji": "⏳", "title": "Жду"},
+    {"name": "confused", "emoji": "🤔", "title": "Не понял"},
+    {"name": "tired", "emoji": "😴", "title": "Устал"},
+    {"name": "running-late", "emoji": "🏃", "title": "Бегу"},
+    {"name": "in-class", "emoji": "📚", "title": "На паре"},
+    {"name": "hug", "emoji": "🤗", "title": "Обнимаю"},
+    {"name": "bye", "emoji": "✌️", "title": "Пока"}
+  ]
+}
