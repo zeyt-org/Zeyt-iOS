@@ -24,14 +24,16 @@ You need a Mac on Apple silicon with Xcode, [XcodeGen](https://github.com/yonask
 [Rust](https://rustup.rs).
 
 ```sh
-git clone --recurse-submodules https://github.com/zeyt-org/zeyt-ios.git
-cd zeyt-ios
+git clone --recurse-submodules https://github.com/zeyt-org/Zeyt-iOS.git
+cd Zeyt-iOS
 xcodegen generate      # builds the Rust libraries and libvpx too; slow the first time
 open Pairx.xcodeproj
 ```
 
-- **In the Simulator** the app runs without signing. The «DEV» button of a debug build opens a demonstration with made-up data
-  and no network.
+The first time, Xcode also downloads the Swift packages. That can take ten minutes or more.
+
+- **In the Simulator** the app runs without signing. **Take a look** on the first screen of a debug build opens a demonstration
+  with made-up data and no network. An unsigned build may first say that it could not restore the session: that is expected.
 - **On an iPhone**, set your `DEVELOPMENT_TEAM` in `project.yml` and replace `org.example.zeyt` everywhere with an identifier
   of your own. Calls and messages that arrive while the app is closed need push notifications, which only work in our own
   builds.
@@ -66,7 +68,7 @@ we ask you to agree to a short [agreement](CLA.md). Your code stays yours.
 
 | Repository | What it is | Licence |
 | --- | --- | --- |
-| **zeyt-ios** (this one) | the app for iPhone | AGPL-3.0 |
+| **Zeyt-iOS** (this one) | the app for iPhone | AGPL-3.0 |
 | [isomorph](https://github.com/zeyt-org/isomorph) | the engine of Files, the encrypted storage | AGPL-3.0 |
 | [libzeyt](https://github.com/zeyt-org/libzeyt) | the cryptography | Apache-2.0 |
 
